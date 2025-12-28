@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <!--<TargetFramework>net48</TargetFramework>--><!--for hosted version (necessary to use WPF windows)--><!--
+	<VssdkCompatibleExtension>true</VssdkCompatibleExtension>--><!--for hosted version (necessary to use WPF windows)-->
+    <LangVersion>latest</LangVersion>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsVsExtensibility>true</IsVsExtensibility>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.Extensibility" Version="17.14.2098" />
+    <PackageReference Include="Microsoft.VisualStudio.Extensibility.Sdk" Version="17.14.40608" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.VisualStudio.Extensibility.Build" Version="17.14.40608" PrivateAssets="all" />
+    <!--<PackageReference Include="Microsoft.VisualStudio.SDK" Version="17.14.40609" ExcludeAssets="runtime" />--><!--for hosted version (necessary to use WPF windows)-->
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StringManipulation.Core\StringManipulation.Core.csproj" />
+    <ProjectReference Include="..\StringManipulation.VisualStudio.UI\StringManipulation.VisualStudio.UI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>    
+    <Content Include="readme.md">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\..\LICENSE">
+      <Link>LICENSE</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\..\images\case.gif">
+      <Link>images\case.gif</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>  
+</Project>

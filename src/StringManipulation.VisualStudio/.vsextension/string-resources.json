@@ -1,0 +1,12 @@
+{
+  "StringManipulation.SwitchCase.DisplayName": "Switch Case...",
+  "StringManipulation.EncodeDecode.DisplayName": "Encode/Decode...",
+  "StringManipulation.MultiReplace.DisplayName": "Multi Replace...",
+  "StringManipulation.FormatColumns.DisplayName": "Format Columns...",
+  "StringManipulation.AlignColumns.DisplayName": "Align Columns...",
+  "StringManipulation.MarkdownTable.DisplayName": "Markdown Table...",
+  "StringManipulation.HierarchicalSort.DisplayName": "Hierarchical Sort...",
+  "StringManipulation.PasteCamelCase.DisplayName": "Paste camelCase",
+  "StringManipulation.QuickTransform.DisplayName": "More transforms...",
+  "StringManipulation.EditorContextMenu.DisplayName": "String Manipulation"
+}

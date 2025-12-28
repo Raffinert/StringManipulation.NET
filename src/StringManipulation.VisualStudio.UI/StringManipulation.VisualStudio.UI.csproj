@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>StringManipulation.VisualStudio.UI</AssemblyName>
+    <RootNamespace>StringManipulation.VisualStudio.UI</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.Extensibility" Version="17.14.2098" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StringManipulation.Core\StringManipulation.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="SwitchCaseDialog.xaml" />
+    <EmbeddedResource Include="EncodeDecodeDialog.xaml" />
+    <EmbeddedResource Include="ColumnAlignDialog.xaml" />
+    <EmbeddedResource Include="MarkdownTableDialog.xaml" />
+    <EmbeddedResource Include="HierarchicalSortDialog.xaml" />
+    <EmbeddedResource Include="TransformDialog.xaml" />
+    <EmbeddedResource Include="MultiReplaceDialog.xaml" />
+    <Page Remove="SwitchCaseDialog.xaml" />
+    <Page Remove="EncodeDecodeDialog.xaml" />
+    <Page Remove="ColumnAlignDialog.xaml" />
+    <Page Remove="MarkdownTableDialog.xaml" />
+    <Page Remove="HierarchicalSortDialog.xaml" />
+    <Page Remove="TransformDialog.xaml" />
+    <Page Remove="MultiReplaceDialog.xaml" />
+  </ItemGroup>
+</Project>
