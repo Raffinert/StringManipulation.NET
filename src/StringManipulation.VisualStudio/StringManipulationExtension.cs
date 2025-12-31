@@ -10,9 +10,8 @@ public class StringManipulationExtension : Extension
         Metadata = new ExtensionMetadata(
             id: "StringManipulation.VisualStudio",
             version: new Version(1, 0, 0, 0),
-            publisherName: "StringManipulation",
+            publisherName: "Raffinert",
             displayName: "String Manipulation",
-            description: "String manipulation commands powered by StringManipulation.Core."),
-        //RequiresInProcessHosting = true
+            description: "Provides actions for text manipulation. A dotnet port of https://github.com/krasa/StringManipulation")
     };
 }

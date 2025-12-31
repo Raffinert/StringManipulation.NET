@@ -40,6 +40,115 @@ public class CaseSwitchingSettingsTests
     }
 }
 
+public class StringUtilParityTests
+{
+    [Fact]
+    public void RemoveAllSpace_StripsWhitespace()
+    {
+        var input = " a \t b \n c ";
+        Assert.Equal("abc", StringUtil.RemoveAllSpace(input));
+    }
+
+    [Fact]
+    public void TrimAllSpace_CollapsesWhitespace()
+    {
+        var input = " a \t  b  c ";
+        Assert.Equal("a b c", StringUtil.TrimAllSpace(input));
+    }
+
+    [Fact]
+    public void CamelToText_SplitsCamelAndDigits()
+    {
+        const string input = "fooBar1Baz";
+        const string expected = "foo bar 1 baz";
+        Assert.Equal(expected, StringUtil.CamelToText(input));
+    }
+
+    [Fact]
+    public void CapitalizeFirstWord_OnlyFirstOccurrence()
+    {
+        const string input = "hello world";
+        var result = StringUtil.CapitalizeFirstWord(input, new[] { ' ' });
+        const string expected = "Hello world";
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public void ToSoftCamelCase_UsesWhitespaceAndUnderscore()
+    {
+        const string input = "foo bar_baz";
+        const string expected = "FooBarBaz";
+        Assert.Equal(expected, StringUtil.ToSoftCamelCase(input));
+    }
+
+    [Fact]
+    public void WordsToConstantCase_AddsUnderscores()
+    {
+        const string input = "hello world";
+        const string expected = "HELLO_WORLD";
+        Assert.Equal(expected, StringUtil.WordsToConstantCase(input));
+    }
+
+    [Fact]
+    public void ToDotCase_AddsSeparatorsBetweenWords()
+    {
+        const string input = "FooBar1Baz";
+        const string expected = "foo.bar.1.baz";
+        Assert.Equal(expected, StringUtil.ToDotCase(input));
+    }
+
+    [Fact]
+    public void WordsToHyphenCase_ReplacesSeparators()
+    {
+        const string input = "Hello_world again";
+        const string expected = "hello-world-again";
+        Assert.Equal(expected, StringUtil.WordsToHyphenCase(input));
+    }
+
+    [Fact]
+    public void IndexOfAnyButWhitespace_FindsFirstNonSpace()
+    {
+        Assert.Equal(3, StringUtil.IndexOfAnyButWhitespace("   a"));
+        Assert.Equal(0, StringUtil.IndexOfAnyButWhitespace("abc"));
+    }
+
+    [Fact]
+    public void SubstringUntilSpecialCharacter_TruncatesAtSymbol()
+    {
+        const string input = "  abc$def";
+        Assert.Equal("  abc", StringUtil.SubstringUntilSpecialCharacter(input));
+    }
+
+    [Fact]
+    public void ContainsOnlyLettersAndDigits_DetectsInvalidCharacters()
+    {
+        Assert.True(StringUtil.ContainsOnlyLettersAndDigits("abc123"));
+        Assert.False(StringUtil.ContainsOnlyLettersAndDigits("abc-123"));
+    }
+
+    [Fact]
+    public void SplitToTokensBySpace_PreservesWhitespaceTokens()
+    {
+        var tokens = StringUtil.SplitToTokensBySpace("a  b");
+        Assert.Equal(new[] { "a", "  ", "b" }, tokens);
+    }
+
+    [Fact]
+    public void ToSpringEnvVariable_StripsSeparatorsAndUppercases()
+    {
+        const string input = "spring.datasource.url";
+        const string expected = "SPRING_DATASOURCE_URL";
+        Assert.Equal(expected, StringUtil.ToSpringEnvVariable(input));
+    }
+
+    [Fact]
+    public void RightAlignNumber_AlignsOnlyNumbers()
+    {
+        Assert.Equal("   42", StringUtil.RightAlignNumber("42", 5));
+        Assert.Equal("text", StringUtil.RightAlignNumber("text", 5));
+    }
+}
+
 public class ColumnAlignerPortTests
 {
     [Fact]

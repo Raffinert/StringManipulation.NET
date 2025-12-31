@@ -1,17 +1,22 @@
-using System.Text;
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace StringManipulation.Core;
 
 /// <summary>
 /// Core string helpers translated from the IntelliJ plugin.
-/// Only the operations required by Style conversion are implemented; add more as actions are ported.
 /// </summary>
 public static class StringUtil
 {
     public const char EmptyChar = (char)0;
     private static readonly Regex Numbers = new("^[ ,.\\-+\\d]*\\d[ ,.\\-+\\d%]*$", RegexOptions.Compiled);
+
+    public static string RemoveAllSpace(string input) =>
+        string.IsNullOrEmpty(input) ? input : Regex.Replace(input, "\\s", string.Empty).Trim();
+
+    public static string TrimAllSpace(string input) =>
+        string.IsNullOrEmpty(input) ? input : Regex.Replace(input.Trim(), "\\s+", " ");
 
     public static string RemoveBorderQuotes(string input)
     {
@@ -27,6 +32,14 @@ public static class StringUtil
         return input;
     }
 
+    public static bool IsQuoted(string input) =>
+        !string.IsNullOrEmpty(input) &&
+        input.Length > 2 &&
+        (IsBorderChar(input, "\"") || IsBorderChar(input, "'"));
+
+    public static bool IsBorderChar(string input, string borderChar) =>
+        input.StartsWith(borderChar) && input.EndsWith(borderChar);
+
     public static bool ContainsSeparatorBetweenLetters(string input, char separator)
     {
         var prev = '\0';
@@ -40,6 +53,134 @@ public static class StringUtil
             prev = c;
         }
         return false;
+    }
+
+    public static string CamelToText(string input)
+    {
+        if (string.IsNullOrEmpty(input)) return input;
+
+        var settings = PluginState.Instance.CaseSwitchingSettings;
+        var sb = new StringBuilder(input.Length);
+        var lastChar = ' ';
+        foreach (var c in input)
+        {
+            var current = c;
+            var upperAfterLower = char.IsUpper(current) && char.IsLower(lastChar);
+            var letterAfterDigit = settings.SeparatorAfterDigit && char.IsDigit(lastChar) && char.IsLetter(current);
+            var digitAfterLetter = settings.SeparatorBeforeDigit && char.IsDigit(current) && char.IsLetter(lastChar);
+
+            if (upperAfterLower)
+            {
+                sb.Append(' ');
+                current = char.ToLowerInvariant(current);
+            }
+            else if ((letterAfterDigit || digitAfterLetter) && lastChar != ' ')
+            {
+                sb.Append(' ');
+                current = char.ToLowerInvariant(current);
+            }
+
+            if (lastChar != ' ' || current != ' ')
+                sb.Append(current);
+
+            lastChar = c;
+        }
+
+        return sb.ToString();
+    }
+
+    public static string Capitalize(string word)
+    {
+        if (string.IsNullOrEmpty(word)) return word;
+        if (word.Length == 1) return word.ToUpperInvariant();
+        return char.ToUpperInvariant(word[0]) + word.Substring(1);
+    }
+
+    public static string CapitalizeFirstWord(string input, char[] delimiters)
+    {
+        if (string.IsNullOrEmpty(input)) return input;
+
+        var delimiterSet = GenerateDelimiterSet(delimiters);
+        var sb = new StringBuilder(input.Length);
+        var capitalizeNext = true;
+        var done = false;
+
+        var index = 0;
+        while (index < input.Length)
+        {
+            var codePoint = char.ConvertToUtf32(input, index);
+            var codePointLength = char.IsSurrogatePair(input, index) ? 2 : 1;
+            if (delimiterSet.Contains(codePoint))
+            {
+                capitalizeNext = true;
+                sb.Append(char.ConvertFromUtf32(codePoint));
+            }
+            else if (!done && capitalizeNext && char.IsLower((char)codePoint))
+            {
+                sb.Append(char.ToUpper((char)codePoint));
+                capitalizeNext = false;
+                done = true;
+            }
+            else
+            {
+                sb.Append(char.ConvertFromUtf32(codePoint));
+            }
+
+            index += codePointLength;
+        }
+
+        return sb.ToString();
+    }
+
+    public static HashSet<int> GenerateDelimiterSet(char[] delimiters)
+    {
+        var delimiterHashSet = new HashSet<int>();
+        if (delimiters is { Length: > 0 })
+        {
+            foreach (var delimiter in delimiters)
+            {
+                delimiterHashSet.Add(delimiter);
+            }
+            return delimiterHashSet;
+        }
+
+        delimiterHashSet.Add(' ');
+        return delimiterHashSet;
+    }
+
+    public static string ToSoftCamelCase(string input)
+    {
+        if (string.IsNullOrEmpty(input)) return input;
+        var words = Regex.Split(input, "[\\s_]");
+        for (var i = 0; i < words.Length; i++)
+        {
+            words[i] = Capitalize(words[i]);
+        }
+        return string.Concat(words);
+    }
+
+    public static string WordsToConstantCase(string input)
+    {
+        var sb = new StringBuilder(input.Length);
+        var lastChar = 'a';
+        foreach (var c in input)
+        {
+            var lastAppended = sb.Length > 0 ? sb[sb.Length - 1] : '\0';
+            if (char.IsWhiteSpace(lastChar) && !char.IsWhiteSpace(c) && c != '_' && sb.Length > 0 && lastAppended != '_')
+            {
+                sb.Append('_');
+            }
+            if (!char.IsWhiteSpace(c))
+            {
+                sb.Append(char.ToUpperInvariant(c));
+            }
+            lastChar = c;
+        }
+        if (char.IsWhiteSpace(lastChar))
+        {
+            sb.Append('_');
+        }
+        return sb.ToString();
     }
 
     public static string WordsAndHyphenAndCamelToConstantCase(string input)
@@ -82,6 +223,81 @@ public static class StringUtil
         return sb.ToString();
     }
 
+    public static string ToDotCase(string input)
+    {
+        if (string.IsNullOrEmpty(input)) return input;
+
+        var settings = PluginState.Instance.CaseSwitchingSettings;
+        var sb = new StringBuilder(input.Length);
+        var lastChar = ' ';
+
+        foreach (var c in input)
+        {
+            var upperAfterLower = char.IsLower(lastChar) && char.IsUpper(c);
+            var previousWhitespace = char.IsWhiteSpace(lastChar);
+            var lastNotDot = sb.Length > 0 && sb[sb.Length - 1] != '.';
+            if (lastNotDot && (upperAfterLower || previousWhitespace))
+            {
+                sb.Append('.');
+            }
+            else if ((settings.SeparatorAfterDigit && char.IsDigit(lastChar) && char.IsLetter(c)) ||
+                     (settings.SeparatorBeforeDigit && char.IsDigit(c) && char.IsLetter(lastChar)))
+            {
+                sb.Append('.');
+            }
+
+            if (c == '.' || c == '-' || c == '_')
+            {
+                sb.Append('.');
+            }
+            else if (!char.IsWhiteSpace(c))
+            {
+                sb.Append(char.ToLowerInvariant(c));
+            }
+
+            lastChar = c;
+        }
+
+        if (char.IsWhiteSpace(lastChar))
+        {
+            sb.Append('.');
+        }
+
+        return sb.ToString();
+    }
+
+    public static string WordsToHyphenCase(string input)
+    {
+        if (string.IsNullOrEmpty(input)) return input;
+
+        var sb = new StringBuilder(input.Length);
+        var lastChar = 'a';
+        foreach (var c in input)
+        {
+            var lastAppended = sb.Length > 0 ? sb[sb.Length - 1] : '\0';
+            if (char.IsWhiteSpace(lastChar) && !char.IsWhiteSpace(c) && c != '-' && sb.Length > 0 && lastAppended != '-')
+            {
+                sb.Append('-');
+            }
+
+            if (c == '_' || c == '.')
+            {
+                sb.Append('-');
+            }
+            else if (!char.IsWhiteSpace(c))
+            {
+                sb.Append(char.ToLowerInvariant(c));
+            }
+
+            lastChar = c;
+        }
+        if (char.IsWhiteSpace(lastChar))
+        {
+            sb.Append('-');
+        }
+        return sb.ToString();
+    }
+
     public static string ToCamelCase(string input)
     {
         var parts = SplitByCharacterTypeCamelCase(input);
@@ -113,13 +329,6 @@ public static class StringUtil
         joined = ReplaceSeparatorBetweenLetters(joined, '-', EmptyChar);
         joined = ReplaceSeparatorBetweenLetters(joined, '.', EmptyChar);
         return joined;
-    }
-
-    public static string Capitalize(string word)
-    {
-        if (string.IsNullOrEmpty(word)) return word;
-        if (word.Length == 1) return word.ToUpperInvariant();
-        return char.ToUpperInvariant(word[0]) + word.Substring(1);
     }
 
     public static string CapitalizeFirstWord2(string input)
@@ -199,6 +408,46 @@ public static class StringUtil
 
     public static bool NoUpperCase(string input) => !ContainsUpperCase(input);
     public static bool NoLowerCase(string input) => !ContainsLowerCase(input);
+
+    public static int IndexOfAnyButWhitespace(string input)
+    {
+        if (string.IsNullOrEmpty(input)) return input?.Length ?? 0;
+        for (int i = 0; i < input.Length; i++)
+        {
+            if (!char.IsWhiteSpace(input[i])) return i;
+        }
+        return input.Length;
+    }
+
+    public static string SubstringUntilSpecialCharacter(string input)
+    {
+        var firstIndex = -1;
+        var chars = input.ToCharArray();
+        for (int i = 0; i < chars.Length; i++)
+        {
+            var c = chars[i];
+            if (!char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c) && !IsSeparator(c) && firstIndex != -1)
+            {
+                return input.Substring(firstIndex, i - firstIndex);
+            }
+            if ((char.IsLetterOrDigit(c) || char.IsWhiteSpace(c) || IsSeparator(c)) && firstIndex == -1)
+            {
+                firstIndex = i;
+            }
+        }
+        return input;
+    }
+
+    public static bool IsSeparator(char c) => c == '.' || c == '-' || c == '_';
+
+    public static bool ContainsOnlyLettersAndDigits(string input)
+    {
+        foreach (var c in input)
+        {
+            if (!char.IsLetterOrDigit(c)) return false;
+        }
+        return true;
+    }
 
     public static bool IsCapitalizedFirstButNotAll(string input)
     {
@@ -295,6 +544,58 @@ public static class StringUtil
     public static string ReplaceSeparatorBetweenLetters(string input, char from) =>
         ReplaceSeparatorBetweenLetters(input, from, EmptyChar);
 
+    public static List<string> SplitToTokensBySpace(string input)
+    {
+        var result = new List<string>();
+        var chars = input.ToCharArray();
+        var whitespaceStart = -1;
+        var tokenStart = -1;
+
+        for (int i = 0; i < chars.Length; i++)
+        {
+            var c = chars[i];
+            if (c == ' ')
+            {
+                if (whitespaceStart == -1) whitespaceStart = i;
+                if (tokenStart != -1)
+                {
+                    result.Add(new string(chars, tokenStart, i - tokenStart));
+                    tokenStart = -1;
+                }
+            }
+            else
+            {
+                if (whitespaceStart != -1)
+                {
+                    result.Add(new string(chars, whitespaceStart, i - whitespaceStart));
+                    whitespaceStart = -1;
+                }
+                if (tokenStart == -1) tokenStart = i;
+            }
+        }
+
+        if (tokenStart != -1)
+        {
+            result.Add(new string(chars, tokenStart, chars.Length - tokenStart));
+        }
+        if (whitespaceStart != -1)
+        {
+            result.Add(new string(chars, whitespaceStart, chars.Length - whitespaceStart));
+        }
+
+        return result;
+    }
+
+    public static string ToSpringEnvVariable(string input)
+    {
+        if (string.IsNullOrEmpty(input)) return input;
+        var parts = input.Split('.');
+        var cleaned = parts
+            .Select(p => p.Trim().Replace("-", string.Empty).Replace("_", string.Empty))
+            .ToArray();
+        return string.Join("_", cleaned).ToUpperInvariant();
+    }
+
     public static string NonAsciiToUnicode(string input)
     {
         var sb = new StringBuilder(input.Length);
@@ -330,7 +631,7 @@ public static class StringUtil
     public static string[] SplitPreserveAllTokens(string input, string regex)
     {
         var matches = Regex.Matches(input, regex);
-        if (matches.Count == 0) return new[] { input };
+        if (matches.Count == 0) return [input];
 
         var result = new List<string>();
         var index = 0;
@@ -372,14 +673,12 @@ public static class StringUtil
         return true;
     }
 
-    private static bool IsSeparator(char c) => c == '.' || c == '-' || c == '_';
-
     /// <summary>
     /// Rough equivalent of Apache commons StringUtils.splitByCharacterTypeCamelCase.
     /// </summary>
     private static string[] SplitByCharacterTypeCamelCase(string input)
     {
-        if (string.IsNullOrEmpty(input)) return Array.Empty<string>();
+        if (string.IsNullOrEmpty(input)) return [];
 
         var tokens = new List<string>();
         var token = new StringBuilder();
@@ -425,5 +724,12 @@ public static class StringUtil
     {
         if (input.Length >= width) return input;
         return input.PadLeft(width);
+    }
+
+    public static string RightAlignNumber(string input, int width)
+    {
+        if (width <= 0) return input;
+        if (!IsNumber(input)) return input;
+        return RightAlign(input, width);
     }
 }
