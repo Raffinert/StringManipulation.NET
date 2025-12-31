@@ -51,6 +51,7 @@ public static class QuickTransform
                     "trim" => FilterUtils.TrimLines(input, true, true),
                     "trim-leading" => FilterUtils.TrimLines(input, true, false),
                     "trim-trailing" => FilterUtils.TrimLines(input, false, true),
+                    "trim-all-spaces" => StringUtil.TrimAllSpace(input),
                     "collapse-ws" => FilterUtils.CollapseWhitespace(input),
                     "remove-empty" => FilterUtils.RemoveEmptyLines(input),
                     "remove-empty-consecutive" => FilterUtils.RemoveEmptyLines(input, consecutiveOnly: true),
@@ -58,6 +59,8 @@ public static class QuickTransform
                     "dupes-only" => FilterUtils.KeepDuplicatesOnly(input),
                     "grep" => FilterUtils.Grep(input, parameter ?? string.Empty),
                     "invert-grep" => FilterUtils.Grep(input, parameter ?? string.Empty, invert: true),
+                    "remove-all-spaces" => StringUtil.RemoveAllSpace(input),
+                    "camel-to-text" => StringUtil.CamelToText(input),
                     _ => input
                 };
             case TransformOperation.Increment:

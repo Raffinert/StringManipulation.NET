@@ -74,7 +74,7 @@ public sealed class TransformDialogModel : NotifyPropertyChangedObject
         TransformOperation.Escape => new[] { "java", "js", "csharp", "csharp-verbatim", "csharp-interpolated", "csharp-raw", "json", "html", "xml", "php", "sql" },
         TransformOperation.Unescape => new[] { "java", "js", "csharp", "csharp-verbatim", "csharp-interpolated", "json", "html", "xml", "php" },
         TransformOperation.Sort => new[] { "asc", "desc", "length-asc", "length-desc", "reverse", "shuffle", "hierarchical" },
-        TransformOperation.Filter => new[] { "trim", "trim-leading", "trim-trailing", "collapse-ws", "remove-empty", "remove-empty-consecutive", "dedupe", "dupes-only", "grep", "invert-grep" },
+        TransformOperation.Filter => new[] { "trim", "trim-leading", "trim-trailing", "trim-all-spaces", "collapse-ws", "remove-empty", "remove-empty-consecutive", "dedupe", "dupes-only", "grep", "invert-grep", "remove-all-spaces", "camel-to-text" },
         TransformOperation.Increment => new[] { "delta" },
         TransformOperation.Quote => new[] { "swap-double-single", "swap-double-backtick", "swap-single-backtick", "shift" },
         TransformOperation.PathSeparators => new[] { "win", "unix", "swap" },

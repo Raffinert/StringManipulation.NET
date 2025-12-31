@@ -1,3 +1,5 @@
+using NaturalSort.Extension;
+
 namespace StringManipulation.Core;
 
 public class SortSettings
@@ -14,10 +16,11 @@ public class SortSettings
 
     public IComparer<string> GetStringComparer()
     {
-        var comparer = Comparator switch
+        IComparer<string> comparer = Comparator switch
         {
             BaseComparator.Normal => StringComparer.Ordinal,
             BaseComparator.LocaleCollator => StringComparer.CurrentCulture,
+            BaseComparator.Natural => StringComparison.OrdinalIgnoreCase.WithNaturalSort(),
             _ => StringComparer.OrdinalIgnoreCase
         };
 
@@ -31,7 +34,7 @@ public sealed class SortLine : IComparable<SortLine>
     private readonly string _value;
     private readonly SortSettings _settings;
 
-    public SortLine(string value, SortSettings settings)
+    public SortLine(string? value, SortSettings settings)
     {
         _value = value ?? string.Empty;
         _settings = settings;
@@ -42,11 +45,6 @@ public sealed class SortLine : IComparable<SortLine>
         if (other == null) return 1;
         return _settings.GetStringComparer().Compare(_value, other._value);
     }
-
-    public string TextForComparison() => _value;
 }
 
-public sealed class SortException : Exception
-{
-    public SortException(string message, Exception? inner = null) : base(message, inner) { }
-}
+public sealed class SortException(string message, Exception? inner = null) : Exception(message, inner);
