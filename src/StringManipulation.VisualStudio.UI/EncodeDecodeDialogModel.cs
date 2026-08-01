@@ -10,8 +10,18 @@ public sealed class EncodeDecodeDialogModel : NotifyPropertyChangedObject
     private static readonly List<string> DecodeModes = ["base64", "hex", "url", "unicode"];
     private static readonly List<string> TimestampModes = ["iso-to-epoch", "epoch-to-iso"];
 
+    public EncodeDecodeDialogModel(string? selectedAction = null, string? selectedMode = null)
+    {
+        Actions = ["encode", "decode", "timestamp"];
+        SelectedAction = Actions.Contains(selectedAction ?? string.Empty) ? selectedAction! : Actions[0];
+        if (Modes.Contains(selectedMode ?? string.Empty))
+        {
+            SelectedMode = selectedMode!;
+        }
+    }
+
     [DataMember]
-    public List<string> Actions { get; set; } = ["encode", "decode", "timestamp"];
+    public List<string> Actions { get; set; }
 
     [DataMember]
     public string SelectedAction
@@ -31,19 +41,19 @@ public sealed class EncodeDecodeDialogModel : NotifyPropertyChangedObject
                 SelectedMode = Modes.Count > 0 ? Modes[0] : string.Empty;
             }
         }
-    } = "encode";
+    } = string.Empty;
 
     [DataMember]
     public List<string> Modes
     {
         get;
         set => SetProperty(ref field, value);
-    } = [..EncodeModes];
+    } = [];
 
     [DataMember]
     public string SelectedMode
     {
         get;
         set => SetProperty(ref field, value);
-    } = "md5";
+    } = string.Empty;
 }

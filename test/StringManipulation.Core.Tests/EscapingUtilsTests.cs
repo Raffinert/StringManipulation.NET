@@ -8,10 +8,7 @@ public class EscapingUtilsTests
     [Fact]
     public void EscapeUnescape_CSharp()
     {
-        const string input = """
-He said "hi"
-new line
-""";
+        const string input = "He said \"hi\"\nnew line";
         var escaped = EscapingUtils.EscapeCSharpRegular(input);
         const string expectedEscaped = """He said \"hi\"\nnew line""";
         Assert.Equal(expectedEscaped, escaped);
@@ -22,10 +19,7 @@ new line
     [Fact]
     public void EscapeUnescape_Json()
     {
-        const string input = """
-a"b
-c
-""";
+        const string input = "a\"b\nc";
         var escaped = EscapingUtils.EscapeJson(input);
         const string expectedEscaped = """a\"b\nc""";
         Assert.Equal(expectedEscaped, escaped);
@@ -68,5 +62,26 @@ c
         var escaped = EscapingUtils.EscapeCSharpRaw(input);
         var delimiter = new string('"', 3);
         Assert.Equal($"{delimiter}{Environment.NewLine}{input}{Environment.NewLine}{delimiter}", escaped);
+    }
+
+    [Fact]
+    public void EscapeUnescape_CSharpInterpolated_RoundTripsEscapesAndBraces()
+    {
+        const string input = "C:\\temp\\{name}\nnext line";
+
+        var escaped = EscapingUtils.EscapeCSharpInterpolated(input);
+
+        Assert.Equal(input, EscapingUtils.UnescapeCSharpInterpolated(escaped));
+    }
+
+    [Fact]
+    public void EscapeJson_EscapesAllControlCharacters()
+    {
+        const string input = "before\u0001after";
+
+        var escaped = EscapingUtils.EscapeJson(input);
+
+        Assert.DoesNotContain('\u0001', escaped);
+        Assert.Equal(input, EscapingUtils.UnescapeJson(escaped));
     }
 }

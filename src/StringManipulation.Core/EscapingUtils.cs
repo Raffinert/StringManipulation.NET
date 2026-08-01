@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Web;
@@ -36,7 +37,16 @@ public static class EscapingUtils
 
     public static string UnescapeCStyle(string input) => Regex.Unescape(input);
 
-    public static string EscapeJson(string input) => EscapeCSharpRegular(input);
+    public static string EscapeJson(string input)
+    {
+        // Serialize as a JSON string, then remove its enclosing quotes. This preserves
+        // the public API while ensuring every JSON control character is escaped.
+        var serialized = JsonSerializer.Serialize(input, new JsonSerializerOptions
+        {
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        });
+        return serialized.Substring(1, serialized.Length - 2);
+    }
     public static string UnescapeJson(string input)
     {
         using var doc = JsonDocument.Parse($"\"{input}\"");
@@ -54,7 +64,8 @@ public static class EscapingUtils
     public static string EscapeCSharpVerbatim(string input) => input.Replace("\"", "\"\"");
     public static string UnescapeCSharpVerbatim(string input) => input.Replace("\"\"", "\"");
     public static string EscapeCSharpInterpolated(string input) => EscapeCSharpRegular(input).Replace("{", "{{").Replace("}", "}}");
-    public static string UnescapeCSharpInterpolated(string input) => input.Replace("{{", "{").Replace("}}", "}").Replace("\\\"", "\"");
+    public static string UnescapeCSharpInterpolated(string input) =>
+        UnescapeCStyle(input.Replace("{{", "{").Replace("}}", "}"));
     public static string EscapeCSharpRaw(string input)
     {
         var maxQuotesInARow = 0;

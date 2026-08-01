@@ -8,18 +8,37 @@ namespace StringManipulation.VisualStudio.UI;
 [DataContract]
 public sealed class TransformDialogModel : NotifyPropertyChangedObject
 {
-    public TransformDialogModel()
+    public TransformDialogModel(
+        TransformOperation? selectedOperation = null,
+        string? selectedMode = null,
+        string? parameter = null)
     {
         Operations = new ObservableCollection<TransformOperation>((TransformOperation[])Enum.GetValues(typeof(TransformOperation)));
-        Modes = new ObservableCollection<string>(GetModesForOperation(SelectedOperation));
-        SelectedMode = Modes.Count > 0 ? Modes[0] : null;
+        Modes = new ObservableCollection<string>();
+        SelectedOperation = selectedOperation is { } operation && Operations.Contains(operation)
+            ? operation
+            : TransformOperation.Escape;
+
+        if (Modes.Contains(selectedMode ?? string.Empty))
+        {
+            SelectedMode = selectedMode;
+        }
+
+        if (parameter is not null)
+        {
+            Parameter = parameter;
+        }
     }
 
     [DataMember]
     public ObservableCollection<TransformOperation> Operations { get; }
 
     [DataMember]
-    public ObservableCollection<string> Modes { get; }
+    public ObservableCollection<string> Modes
+    {
+        get;
+        private set => SetProperty(ref field, value);
+    }
 
     [DataMember]
     public TransformOperation SelectedOperation
@@ -32,7 +51,7 @@ public sealed class TransformDialogModel : NotifyPropertyChangedObject
                 UpdateModes();
             }
         }
-    } = TransformOperation.Escape;
+    } = (TransformOperation)(-1);
 
     [DataMember]
     public string? SelectedMode
@@ -50,11 +69,8 @@ public sealed class TransformDialogModel : NotifyPropertyChangedObject
 
     private void UpdateModes()
     {
-        Modes.Clear();
-        foreach (var m in GetModesForOperation(SelectedOperation))
-        {
-            Modes.Add(m);
-        }
+        var modes = new ObservableCollection<string>(GetModesForOperation(SelectedOperation));
+        Modes = modes;
         SelectedMode = Modes.Count > 0 ? Modes[0] : null;
         UpdateParameterDefault();
     }

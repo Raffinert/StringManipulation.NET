@@ -8,7 +8,7 @@ namespace StringManipulation.VisualStudio.UI;
 [DataContract]
 public sealed class SwitchCaseDialogModel : NotifyPropertyChangedObject
 {
-    public SwitchCaseDialogModel()
+    public SwitchCaseDialogModel(StyleType? selectedStyle = null)
     {
         Options = Enum.GetValues(typeof(StyleType))
             .Cast<StyleType>()
@@ -17,7 +17,8 @@ public sealed class SwitchCaseDialogModel : NotifyPropertyChangedObject
             .OrderBy(o => o.Display)
             .ToList();
 
-        SelectedOption = Options.FirstOrDefault();
+        SelectedOption = Options.FirstOrDefault(option => option.Value == selectedStyle)
+                         ?? Options.FirstOrDefault();
     }
 
     [DataMember]

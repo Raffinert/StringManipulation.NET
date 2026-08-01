@@ -52,7 +52,11 @@ public static class MultiReplace
     public static void Save(string path, MultiReplaceModel model)
     {
         var json = JsonSerializer.Serialize(model, new JsonSerializerOptions { WriteIndented = true });
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var directory = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
         File.WriteAllText(path, json);
     }
 }
