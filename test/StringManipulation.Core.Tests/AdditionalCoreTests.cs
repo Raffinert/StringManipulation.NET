@@ -382,17 +382,27 @@ public class MultiReplaceTests
         var tempDir = Path.Combine(Path.GetTempPath(), "MultiReplaceTests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempDir);
         var path = Path.Combine(tempDir, "rules.json");
+        var originalCurrentDirectory = Directory.GetCurrentDirectory();
         var model = new MultiReplaceModel
         {
             Rules = { new ReplaceRule { Search = "a", Replace = "b" } }
         };
 
-        MultiReplace.Save(path, model);
-        var loaded = MultiReplace.Load(path);
+        try
+        {
+            Directory.SetCurrentDirectory(tempDir);
+            MultiReplace.Save(Path.GetFileName(path), model);
+            var loaded = MultiReplace.Load(path);
 
-        Assert.Single(loaded.Rules);
-        Assert.Equal("a", loaded.Rules[0].Search);
-        Assert.Equal("b", loaded.Rules[0].Replace);
+            Assert.Single(loaded.Rules);
+            Assert.Equal("a", loaded.Rules[0].Search);
+            Assert.Equal("b", loaded.Rules[0].Replace);
+        }
+        finally
+        {
+            Directory.SetCurrentDirectory(originalCurrentDirectory);
+            Directory.Delete(tempDir, recursive: true);
+        }
     }
 }
 

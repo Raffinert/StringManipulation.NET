@@ -7,13 +7,13 @@ public sealed class SwitchCaseDialog : RemoteUserControl
 {
     private readonly SwitchCaseDialogModel _model;
 
-    public SwitchCaseDialog()
-        : this(new SwitchCaseDialogModel())
+    public SwitchCaseDialog(StyleType? selectedStyle = null)
+        : this(new SwitchCaseDialogModel(selectedStyle))
     {
     }
 
     private SwitchCaseDialog(SwitchCaseDialogModel model)
-        : base(model)
+        : base(dataContext: model)
     {
         _model = model;
     }

@@ -6,13 +6,13 @@ public sealed class EncodeDecodeDialog : RemoteUserControl
 {
     private readonly EncodeDecodeDialogModel _model;
 
-    public EncodeDecodeDialog()
-        : this(new EncodeDecodeDialogModel())
+    public EncodeDecodeDialog(string? selectedAction = null, string? selectedMode = null)
+        : this(new EncodeDecodeDialogModel(selectedAction, selectedMode))
     {
     }
 
     private EncodeDecodeDialog(EncodeDecodeDialogModel model)
-        : base(model)
+        : base(dataContext: model)
     {
         _model = model;
     }

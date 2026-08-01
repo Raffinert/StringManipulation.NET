@@ -34,7 +34,21 @@ internal static class EditorContextMenuContributions
                 GroupChild.Command<MarkdownTableCommand>(),
                 GroupChild.Command<HierarchicalSortCommand>(),
                 GroupChild.Command<PasteCamelCaseCommand>(),
-                GroupChild.Command<QuickTransformCommand>())
+                GroupChild.Command<QuickTransformCommand>(),
+                GroupChild.Menu(RecentTransformationsMenu))
+        ]
+    };
+
+    [VisualStudioContribution]
+    public static MenuConfiguration RecentTransformationsMenu => new("%StringManipulation.RecentTransformations.DisplayName%")
+    {
+        Children =
+        [
+            MenuChild.Group(
+                GroupChild.Command<RepeatRecentTransformation1Command>(),
+                GroupChild.Command<RepeatRecentTransformation2Command>(),
+                GroupChild.Command<RepeatRecentTransformation3Command>(),
+                GroupChild.Command<RecentTransformationsCommand>())
         ]
     };
 }

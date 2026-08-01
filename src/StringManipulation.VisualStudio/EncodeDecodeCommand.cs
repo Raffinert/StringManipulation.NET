@@ -18,8 +18,9 @@ internal class EncodeDecodeCommand(VisualStudioExtensibility extensibility) : Co
 
     public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
     {
+        var state = DialogStateStore.Instance.Load();
         #pragma warning disable CA2000 // VS host owns the remote control lifecycle
-        var dialog = new EncodeDecodeDialog();
+        var dialog = new EncodeDecodeDialog(state.EncodeDecodeAction, state.EncodeDecodeMode);
         #pragma warning restore CA2000
 
         var result = await _shell.ShowDialogAsync(
@@ -36,40 +37,22 @@ internal class EncodeDecodeCommand(VisualStudioExtensibility extensibility) : Co
         var action = dialog.SelectedAction;
         var mode = dialog.SelectedMode;
 
-        await EditorUtilities.ApplyToSelectionsAsync(_editor, context, cancellationToken, (_, text) =>
+        await EditorUtilities.ApplyToSelectionsAsync(
+            _editor,
+            context,
+            cancellationToken,
+            (_, text) => EncodeDecodeTransform.Transform(action, mode, text));
+
+        DialogStateStore.Instance.Update(current =>
         {
-            return action switch
-            {
-                "encode" => mode switch
-                {
-                    "md5" => EncodingUtils.ToMd5Hex(text),
-                    "sha1" => EncodingUtils.ToSha1Hex(text),
-                    "sha256" => EncodingUtils.ToSha256Hex(text),
-                    "sha512" => EncodingUtils.ToSha512Hex(text),
-                    "base64" => EncodingUtils.Base64Encode(text),
-                    "hex" => EncodingUtils.HexEncode(text),
-                    "url" => EncodingUtils.UrlEncode(text),
-                    "unicode" => StringUtil.NonAsciiToUnicode(text),
-                    _ => text
-                },
-                "decode" => mode switch
-                {
-                    "base64" => EncodingUtils.Base64Decode(text),
-                    "hex" => EncodingUtils.HexDecode(text),
-                    "url" => EncodingUtils.UrlDecode(text),
-                    "unicode" => StringUtil.EscapedUnicodeToString(text),
-                    _ => text
-                },
-                "timestamp" => mode switch
-                {
-                    "iso-to-epoch" => EncodingUtils.IsoToEpochMilliseconds(text.Trim()).ToString(),
-                    "epoch-to-iso" => long.TryParse(text.Trim(), out var millis)
-                        ? EncodingUtils.EpochMillisecondsToIso(millis)
-                        : text,
-                    _ => text
-                },
-                _ => text
-            };
+            current.EncodeDecodeAction = action;
+            current.EncodeDecodeMode = mode;
+        });
+        DialogStateStore.Instance.AddRecent(new RecentCommand
+        {
+            Kind = RecentCommandKind.EncodeDecode,
+            Primary = action,
+            Mode = mode
         });
     }
 }

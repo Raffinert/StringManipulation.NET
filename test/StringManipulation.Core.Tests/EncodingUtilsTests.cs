@@ -50,4 +50,37 @@ public class EncodingUtilsTests
         const string expected = """2024-01-02T03:04:05.0060000+00:00""";
         Assert.Equal(expected, back);
     }
+
+    [Fact]
+    public void EncodeDecodeTransform_UsesTheSameEncodingOperations()
+    {
+        const string input = "hello world";
+
+        var encoded = EncodeDecodeTransform.Transform("encode", "base64", input);
+        var decoded = EncodeDecodeTransform.Transform("decode", "base64", encoded);
+
+        Assert.Equal(input, decoded);
+    }
+
+    [Fact]
+    public void RecentCommand_IdentifiesEquivalentPresets()
+    {
+        var first = new RecentCommand
+        {
+            Kind = RecentCommandKind.QuickTransform,
+            Primary = "Escape",
+            Mode = "json",
+            Parameter = string.Empty
+        };
+        var duplicate = new RecentCommand
+        {
+            Kind = RecentCommandKind.QuickTransform,
+            Primary = "Escape",
+            Mode = "json",
+            Parameter = string.Empty
+        };
+
+        Assert.True(first.HasSameConfigurationAs(duplicate));
+        Assert.Equal("Manipulation: Escape → json", first.Display);
+    }
 }

@@ -30,12 +30,24 @@ internal class SwitchCaseCommand(VisualStudioExtensibility extensibility) : Comm
             context,
             cancellationToken,
             (_, text) => style.Value.Transform(text));
+
+        DialogStateStore.Instance.Update(current => current.SwitchCaseStyle = style.Value.ToString());
+        DialogStateStore.Instance.AddRecent(new RecentCommand
+        {
+            Kind = RecentCommandKind.SwitchCase,
+            Primary = style.Value.ToString()
+        });
     }
 
     private async Task<StyleType?> PromptForStyleAsync(CancellationToken cancellationToken)
     {
+        var state = DialogStateStore.Instance.Load();
+        var selectedStyle = Enum.TryParse<StyleType>(state.SwitchCaseStyle, out var savedStyle)
+            ? savedStyle
+            : (StyleType?)null;
+
         #pragma warning disable CA2000 // VS host owns the remote control lifecycle
-        var dialog = new SwitchCaseDialog();
+        var dialog = new SwitchCaseDialog(selectedStyle);
         #pragma warning restore CA2000
 
         var result = await _shell.ShowDialogAsync(
@@ -44,8 +56,11 @@ internal class SwitchCaseCommand(VisualStudioExtensibility extensibility) : Comm
             DialogOption.OKCancel,
             cancellationToken);
 
-        return result == DialogResult.OK
-            ? dialog.SelectedStyle
-            : null;
+        if (result != DialogResult.OK || dialog.SelectedStyle == StyleType.Unknown)
+        {
+            return null;
+        }
+
+        return dialog.SelectedStyle;
     }
 }

@@ -18,10 +18,28 @@ internal class QuickTransformCommand(VisualStudioExtensibility extensibility) : 
 
     public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
     {
-        var dialog = new TransformDialog();
-        var result = await _shell.ShowDialogAsync(dialog, "More transforms", DialogOption.OKCancel, cancellationToken);
+        var state = DialogStateStore.Instance.Load();
+        var operation = Enum.TryParse<TransformOperation>(state.TransformOperation, out var savedOperation)
+            ? savedOperation
+            : (TransformOperation?)null;
+        var dialog = new TransformDialog(operation, state.TransformMode, state.TransformParameter);
+        var result = await _shell.ShowDialogAsync(dialog, "More Manipulations", DialogOption.OKCancel, cancellationToken);
         if (result != DialogResult.OK) return;
 
         await EditorUtilities.ApplyToSelectionsAsync(_editor, context, cancellationToken, (_, text) => QuickTransform.Transform(text, dialog.SelectedOperation, dialog.SelectedMode, dialog.Parameter));
+
+        DialogStateStore.Instance.Update(current =>
+        {
+            current.TransformOperation = dialog.SelectedOperation.ToString();
+            current.TransformMode = dialog.SelectedMode;
+            current.TransformParameter = dialog.Parameter;
+        });
+        DialogStateStore.Instance.AddRecent(new RecentCommand
+        {
+            Kind = RecentCommandKind.QuickTransform,
+            Primary = dialog.SelectedOperation.ToString(),
+            Mode = dialog.SelectedMode,
+            Parameter = dialog.Parameter
+        });
     }
 }

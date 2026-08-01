@@ -7,8 +7,11 @@ public sealed class TransformDialog : RemoteUserControl
 {
     private readonly TransformDialogModel _model;
 
-    public TransformDialog()
-        : this(new TransformDialogModel())
+    public TransformDialog(
+        TransformOperation? selectedOperation = null,
+        string? selectedMode = null,
+        string? parameter = null)
+        : this(new TransformDialogModel(selectedOperation, selectedMode, parameter))
     {
     }
 

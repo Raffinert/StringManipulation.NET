@@ -7,6 +7,11 @@
   "StringManipulation.MarkdownTable.DisplayName": "Markdown Table...",
   "StringManipulation.HierarchicalSort.DisplayName": "Hierarchical Sort...",
   "StringManipulation.PasteCamelCase.DisplayName": "Paste camelCase",
-  "StringManipulation.QuickTransform.DisplayName": "More transforms...",
-  "StringManipulation.EditorContextMenu.DisplayName": "String Manipulation"
+  "StringManipulation.QuickTransform.DisplayName": "More Manipulations...",
+  "StringManipulation.EditorContextMenu.DisplayName": "String Manipulation",
+  "StringManipulation.RecentTransformations.DisplayName": "Recent Manipulations",
+  "StringManipulation.RecentTransformation1.DisplayName": "Most recent manipulation",
+  "StringManipulation.RecentTransformation2.DisplayName": "Previous manipulation",
+  "StringManipulation.RecentTransformation3.DisplayName": "Third most recent manipulation",
+  "StringManipulation.BrowseRecentTransformations.DisplayName": "Browse Recent Manipulations..."
 }
