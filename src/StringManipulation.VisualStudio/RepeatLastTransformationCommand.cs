@@ -19,7 +19,7 @@ internal sealed class RepeatRecentTransformation1Command : Command
 
     public override CommandConfiguration CommandConfiguration => new("%StringManipulation.RecentTransformation1.DisplayName%")
     {
-        Shortcuts = [new CommandShortcutConfiguration( ModifierKey.ControlLeftAlt, Key.D1)]
+        Shortcuts = [new CommandShortcutConfiguration(ModifierKey.ControlLeftAlt, Key.VK_NUMPAD1)]
     };
 
     public override async Task InitializeAsync(CancellationToken cancellationToken)
@@ -46,7 +46,7 @@ internal sealed class RepeatRecentTransformation2Command : Command
 
     public override CommandConfiguration CommandConfiguration => new("%StringManipulation.RecentTransformation2.DisplayName%")
     {
-        Shortcuts = [new CommandShortcutConfiguration(ModifierKey.ControlLeftAlt, Key.D2)]
+        Shortcuts = [new CommandShortcutConfiguration(ModifierKey.ControlLeftAlt, Key.VK_NUMPAD2)]
     };
 
     public override async Task InitializeAsync(CancellationToken cancellationToken)
@@ -73,7 +73,7 @@ internal sealed class RepeatRecentTransformation3Command : Command
 
     public override CommandConfiguration CommandConfiguration => new("%StringManipulation.RecentTransformation3.DisplayName%")
     {
-        Shortcuts = [new CommandShortcutConfiguration(ModifierKey.ControlLeftAlt, Key.D3)]
+        Shortcuts = [new CommandShortcutConfiguration(ModifierKey.ControlLeftAlt, Key.VK_NUMPAD3)]
     };
 
     public override async Task InitializeAsync(CancellationToken cancellationToken)
