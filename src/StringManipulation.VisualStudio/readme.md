@@ -29,7 +29,7 @@ The **More Manipulations...** dialog includes:
 
 ### Recent Manipulations
 
-The extension remembers recently run case, encode/decode, and advanced manipulations. Use **Recent Manipulations** to repeat one of the three newest items immediately, or choose **Browse Recent Manipulations...** to select an older item.
+The extension remembers recently run case, encode/decode, and advanced manipulations. Use **Recent Manipulations** to repeat one of the three newest items immediately, or choose **Browse Recent Manipulations...** to select an older item. The three newest items can also be repeated from the keyboard with **Ctrl+Shift+Alt+F1**, **Ctrl+Shift+Alt+F2**, and **Ctrl+Shift+Alt+F3**.
 
 Your last valid dialog choices and recent manipulations are stored locally, so commonly used operations are ready when Visual Studio starts again.
 

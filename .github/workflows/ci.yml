@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-and-test:
+    # Windows is required: the extension targets net8.0-windows and the Core tests also run on net48.
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          # 8.0 provides the runtime the tests run on; the newest SDK does the build.
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Restore
+        run: dotnet restore StringManipulation.Net.sln
+
+      - name: Build
+        run: dotnet build StringManipulation.Net.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test StringManipulation.Net.sln -c Release --no-build --logger "trx" --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: TestResults/*.trx
+          if-no-files-found: ignore
+
+      - name: Upload VSIX
+        uses: actions/upload-artifact@v7
+        with:
+          name: StringManipulation.VisualStudio-vsix
+          path: src/StringManipulation.VisualStudio/bin/Release/net8.0-windows/*.vsix
+          if-no-files-found: error

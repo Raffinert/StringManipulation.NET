@@ -16,6 +16,12 @@ internal sealed class DialogStateStore
 
     public static DialogStateStore Instance { get; } = new();
 
+    /// <summary>
+    /// Raised after the recent-manipulation history changes so menu items that
+    /// display it can refresh their titles and enabled state.
+    /// </summary>
+    public event EventHandler? RecentCommandsChanged;
+
     private DialogStateStore()
     {
         _path = Path.Combine(
@@ -55,6 +61,7 @@ internal sealed class DialogStateStore
             }
         });
 
+        RecentCommandsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private DialogState Read()
