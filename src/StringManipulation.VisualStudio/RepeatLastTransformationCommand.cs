@@ -1,117 +1,96 @@
 using Microsoft.VisualStudio.Extensibility;
 using Microsoft.VisualStudio.Extensibility.Commands;
 using Microsoft.VisualStudio.Extensibility.Editor;
-using StringManipulation.Core;
 
 namespace StringManipulation.VisualStudio;
 
 [VisualStudioContribution]
-internal sealed class RepeatRecentTransformation1Command : Command
+internal sealed class RepeatRecentTransformation1Command(VisualStudioExtensibility extensibility)
+    : RepeatRecentTransformationCommandBase(extensibility, slotIndex: 0)
 {
-    private readonly EditorExtensibility _editor;
-
-    public RepeatRecentTransformation1Command(VisualStudioExtensibility extensibility)
-        : base(extensibility)
-    {
-        _editor = extensibility.Editor();
-        RecentTransformationRunner.InitializeSlot(this, 0);
-    }
-
     public override CommandConfiguration CommandConfiguration => new("%StringManipulation.RecentTransformation1.DisplayName%")
     {
-        Shortcuts = [new CommandShortcutConfiguration(ModifierKey.ControlLeftAlt, Key.VK_NUMPAD1)]
+        Shortcuts = [new CommandShortcutConfiguration(ModifierKey.ControlShiftLeftAlt, Key.VK_F1)]
     };
-
-    public override async Task InitializeAsync(CancellationToken cancellationToken)
-    {
-        await base.InitializeAsync(cancellationToken);
-        RecentTransformationRunner.InitializeSlot(this, 0);
-    }
-
-    public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) =>
-        RecentTransformationRunner.RunAsync(_editor, 0, context, cancellationToken);
 }
 
 [VisualStudioContribution]
-internal sealed class RepeatRecentTransformation2Command : Command
+internal sealed class RepeatRecentTransformation2Command(VisualStudioExtensibility extensibility)
+    : RepeatRecentTransformationCommandBase(extensibility, slotIndex: 1)
 {
-    private readonly EditorExtensibility _editor;
-
-    public RepeatRecentTransformation2Command(VisualStudioExtensibility extensibility)
-        : base(extensibility)
-    {
-        _editor = extensibility.Editor();
-        RecentTransformationRunner.InitializeSlot(this, 1);
-    }
-
     public override CommandConfiguration CommandConfiguration => new("%StringManipulation.RecentTransformation2.DisplayName%")
     {
-        Shortcuts = [new CommandShortcutConfiguration(ModifierKey.ControlLeftAlt, Key.VK_NUMPAD2)]
+        Shortcuts = [new CommandShortcutConfiguration(ModifierKey.ControlShiftLeftAlt, Key.VK_F2)]
     };
-
-    public override async Task InitializeAsync(CancellationToken cancellationToken)
-    {
-        await base.InitializeAsync(cancellationToken);
-        RecentTransformationRunner.InitializeSlot(this, 1);
-    }
-
-    public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) =>
-        RecentTransformationRunner.RunAsync(_editor, 1, context, cancellationToken);
 }
 
 [VisualStudioContribution]
-internal sealed class RepeatRecentTransformation3Command : Command
+internal sealed class RepeatRecentTransformation3Command(VisualStudioExtensibility extensibility)
+    : RepeatRecentTransformationCommandBase(extensibility, slotIndex: 2)
+{
+    public override CommandConfiguration CommandConfiguration => new("%StringManipulation.RecentTransformation3.DisplayName%")
+    {
+        Shortcuts = [new CommandShortcutConfiguration(ModifierKey.ControlShiftLeftAlt, Key.VK_F3)]
+    };
+}
+
+/// <summary>
+/// A menu slot that repeats one entry of the recent-manipulation history. The slot keeps its
+/// title and enabled state in sync with the history, so the menu always shows what will run.
+/// </summary>
+internal abstract class RepeatRecentTransformationCommandBase : Command
 {
     private readonly EditorExtensibility _editor;
+    private readonly int _slotIndex;
 
-    public RepeatRecentTransformation3Command(VisualStudioExtensibility extensibility)
+    protected RepeatRecentTransformationCommandBase(VisualStudioExtensibility extensibility, int slotIndex)
         : base(extensibility)
     {
         _editor = extensibility.Editor();
-        RecentTransformationRunner.InitializeSlot(this, 2);
+        _slotIndex = slotIndex;
+        DialogStateStore.Instance.RecentCommandsChanged += OnRecentCommandsChanged;
+        Refresh();
     }
-
-    public override CommandConfiguration CommandConfiguration => new("%StringManipulation.RecentTransformation3.DisplayName%")
-    {
-        Shortcuts = [new CommandShortcutConfiguration(ModifierKey.ControlLeftAlt, Key.VK_NUMPAD3)]
-    };
 
     public override async Task InitializeAsync(CancellationToken cancellationToken)
     {
         await base.InitializeAsync(cancellationToken);
-        RecentTransformationRunner.InitializeSlot(this, 2);
+        Refresh();
     }
 
-    public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken) =>
-        RecentTransformationRunner.RunAsync(_editor, 2, context, cancellationToken);
-}
-
-internal static class RecentTransformationRunner
-{
-    public static void InitializeSlot(Command command, int slotIndex)
+    public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
     {
-        var recent = DialogStateStore.Instance.Load().RecentCommands?.ElementAtOrDefault(slotIndex);
-        command.DisplayName = recent?.Display ?? "...";
-        command.TooltipText = recent?.Display ?? "No saved manipulation in this slot.";
-        command.SetEnabledState(recent is not null);
-    }
-
-    public static async Task RunAsync(
-        EditorExtensibility editor,
-        int slotIndex,
-        IClientContext context,
-        CancellationToken cancellationToken)
-    {
-        var command = DialogStateStore.Instance.Load().RecentCommands?.ElementAtOrDefault(slotIndex);
+        var command = DialogStateStore.Instance.Load().RecentCommands?.ElementAtOrDefault(_slotIndex);
         if (command is null)
         {
+            Refresh();
             return;
         }
 
         await EditorUtilities.ApplyToSelectionsAsync(
-            editor,
+            _editor,
             context,
             cancellationToken,
             (_, text) => RecentCommandExecutor.Apply(command, text));
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            DialogStateStore.Instance.RecentCommandsChanged -= OnRecentCommandsChanged;
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void OnRecentCommandsChanged(object? sender, EventArgs e) => Refresh();
+
+    private void Refresh()
+    {
+        var recent = DialogStateStore.Instance.Load().RecentCommands?.ElementAtOrDefault(_slotIndex);
+        DisplayName = recent?.Display ?? "...";
+        TooltipText = recent?.Display ?? "No saved manipulation in this slot.";
+        SetEnabledState(recent is not null);
     }
 }

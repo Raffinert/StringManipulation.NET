@@ -7,9 +7,11 @@ public class StringManipulationExtension : Extension
 {
     public override ExtensionConfiguration ExtensionConfiguration => new()
     {
-        // The recent-manipulation command titles are restored from local state during
-        // command-set initialization. Load the command set when a text editor becomes
-        // active so those titles are ready before its context menu is opened.
+        // Out-of-process extensions otherwise load on first command execution, so the
+        // recent-manipulation slots would show their placeholder titles until then.
+        // Load when a text editor becomes active so the slots show the saved history.
+        // (This is also the command set's supported scope: commands are hidden outside
+        // text editors, which is fine because they all live in the editor context menu.)
         LoadedWhen = ActivationConstraint.EditorContentType("text"),
         Metadata = new ExtensionMetadata(
             id: "StringManipulation.VisualStudio",
