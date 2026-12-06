@@ -4,6 +4,8 @@ Fast, practical text transformations directly in the Visual Studio editor.
 
 Select text and open the editor context menu, then choose **String Manipulation**. If nothing is selected, commands operate on the current line.
 
+![String Manipulation demo: Switch Case, Encode/Decode, Align Columns, Markdown Table, JSON pretty print, and Recent Manipulations in the Visual Studio editor](https://github.com/Raffinert/StringManipulation.NET/blob/main/docs/string-manipulation-demo.gif?raw=true)
+
 ## Features
 
 ### Everyday editing
