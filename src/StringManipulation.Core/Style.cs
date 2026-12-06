@@ -25,6 +25,11 @@ public static class StyleExtensions
 {
     public static string Transform(this Style target, string input)
     {
+        if (input.IndexOfAny(LineBreaks) >= 0)
+        {
+            return TransformEachLine(target, input);
+        }
+
         var from = StyleDetector.From(input);
         var transformed = target.Transform(from, input);
 
@@ -34,6 +39,60 @@ public static class StyleExtensions
         }
 
         return transformed;
+    }
+
+    private static readonly char[] LineBreaks = ['\r', '\n'];
+
+    /// <summary>
+    /// Converts every line on its own, so a multi-line selection keeps its lines instead of
+    /// being joined into one identifier. Line endings, indentation and blank lines are kept.
+    /// </summary>
+    private static string TransformEachLine(Style target, string input)
+    {
+        var result = new System.Text.StringBuilder(input.Length);
+        var lineStart = 0;
+        while (lineStart <= input.Length)
+        {
+            var lineEnd = input.IndexOfAny(LineBreaks, lineStart);
+            if (lineEnd < 0)
+            {
+                lineEnd = input.Length;
+            }
+
+            result.Append(TransformLine(target, input.Substring(lineStart, lineEnd - lineStart)));
+            if (lineEnd == input.Length)
+            {
+                break;
+            }
+
+            var breakLength = input[lineEnd] == '\r' && lineEnd + 1 < input.Length && input[lineEnd + 1] == '\n' ? 2 : 1;
+            result.Append(input, lineEnd, breakLength);
+            lineStart = lineEnd + breakLength;
+        }
+
+        return result.ToString();
+    }
+
+    private static string TransformLine(Style target, string line)
+    {
+        var start = 0;
+        while (start < line.Length && char.IsWhiteSpace(line[start]))
+        {
+            start++;
+        }
+
+        var end = line.Length;
+        while (end > start && char.IsWhiteSpace(line[end - 1]))
+        {
+            end--;
+        }
+
+        if (start == end)
+        {
+            return line;
+        }
+
+        return line.Substring(0, start) + target.Transform(line.Substring(start, end - start)) + line.Substring(end);
     }
 
     private static bool NeedsNormalization(Style style) =>
