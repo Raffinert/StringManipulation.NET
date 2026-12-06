@@ -19,5 +19,9 @@ public class StringManipulationExtension : Extension
             publisherName: "Yevhen Cherkes",
             displayName: "String Manipulation",
             description: "Provides actions for text manipulation. A dotnet port of https://github.com/krasa/StringManipulation")
+        {
+            Icon = "Images/icon.png",
+            PreviewImage = "Images/preview.png",
+        },
     };
 }
