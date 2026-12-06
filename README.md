@@ -1,5 +1,7 @@
 [![Stand With Ukraine](https://github.com/user-attachments/assets/f9a7bb0c-5cec-45da-93d8-8eb9f17c51e7)](https://stand-with-ukraine.pp.ua)
 
+<img src="https://github.com/Raffinert/StringManipulation.NET/blob/main/src/StringManipulation.VisualStudio/Images/icon.png?raw=true" alt="String Manipulation icon" width="96" height="96">
+
 # [String Manipulation for Visual Studio](https://marketplace.visualstudio.com/items?itemName=YevhenCherkes.StringManipulation)
 
 Fast, practical text transformations directly in the Visual Studio editor. This Visual Studio 2022+ extension is a .NET port of the IntelliJ String Manipulation plugin.

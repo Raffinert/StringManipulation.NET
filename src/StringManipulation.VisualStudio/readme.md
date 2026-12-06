@@ -1,3 +1,5 @@
+<img src="https://github.com/Raffinert/StringManipulation.NET/blob/main/src/StringManipulation.VisualStudio/Images/icon.png?raw=true" alt="String Manipulation icon" width="96" height="96">
+
 # String Manipulation for Visual Studio
 
 Fast, practical text transformations directly in the Visual Studio editor.

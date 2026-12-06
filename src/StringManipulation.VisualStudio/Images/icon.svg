@@ -1,0 +1,12 @@
+<!-- Source for icon.png (128x128) and preview.png (200x200). Text uses Segoe UI Bold. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8A2B"/><stop offset="1" stop-color="#F05A00"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#gA)"/>
+  <path d="M34 44 C 46 22, 82 22, 94 44" fill="none" stroke="#FFE2B8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M84 41 L95 46 L98 34" fill="none" stroke="#FFE2B8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="102" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="700" font-size="62" fill="#fff" letter-spacing="-2">Aa</text>
+</svg>

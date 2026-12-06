@@ -15,9 +15,13 @@ public class StringManipulationExtension : Extension
         LoadedWhen = ActivationConstraint.EditorContentType("text"),
         Metadata = new ExtensionMetadata(
             id: "StringManipulation.VisualStudio",
-            version: new Version(1, 1, 2, 0),
+            version: new Version(1, 1, 3, 0),
             publisherName: "Yevhen Cherkes",
             displayName: "String Manipulation",
             description: "Provides actions for text manipulation. A dotnet port of https://github.com/krasa/StringManipulation")
+        {
+            Icon = "Images/icon.png",
+            PreviewImage = "Images/preview.png",
+        },
     };
 }
